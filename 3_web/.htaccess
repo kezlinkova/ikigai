@@ -1,0 +1,63 @@
+# ============================================================
+# Ikigai směr – .htaccess (hosting Webkitty)
+# Přesměrování http -> https řeší hosting, sem nepatří.
+# ============================================================
+
+# Bezpečnostní hlavičky
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # www -> bez www (301), funguje pro jakoukoli doménu
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+    # Přesměrování /index a /index.html na / (301)
+    RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
+    RewriteRule ^ / [R=301,L]
+
+    # 301 redirect: lomítko na konci -> bez lomítka (/stranka/ -> /stranka)
+    # Musí být PŘED interním rewritem, jinak vzniká smyčka a chyba 500.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+    # Přesměrování .html URL na čisté URL (301)
+    RewriteCond %{THE_REQUEST} \s/+([^?]+?)\.html[\s?] [NC]
+    RewriteRule ^ /%1 [R=301,L]
+
+    # Interní překlad čistých URL na .html soubory
+    # Vzor ^(.*[^/])$ nepustí URL končící lomítkem (pojistka proti chybě 500).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^(.*[^/])$ $1.html [L]
+</IfModule>
+
+# Chybová stránka
+ErrorDocument 404 /404.html
+
+# Znaková sada
+AddDefaultCharset UTF-8
+
+# Mezipaměť prohlížeče a komprese (rychlejší načítání)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType text/javascript "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/xml text/plain
+</IfModule>

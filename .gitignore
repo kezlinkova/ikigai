@@ -1,0 +1,7 @@
+# Public repo: only the live website (3_web) is tracked.
+# Client documents, notes, backups and photos stay local.
+/*
+!/.gitignore
+!/3_web/
+__pycache__/
+.env*

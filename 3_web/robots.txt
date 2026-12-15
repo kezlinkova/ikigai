@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ikigaismer.cz/sitemap.xml
