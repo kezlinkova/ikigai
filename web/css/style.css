@@ -954,3 +954,8 @@ h3 { font-family: var(--font-body); font-weight: 600; font-size: clamp(19px, 1.8
   .testimonials { grid-template-columns: 1fr; gap: 16px; }
   .testimonials .testimonial blockquote { font-size: 17px; }
 }
+/* 16. 12.: mobile menu button as a red round button (like the site's primary buttons) */
+.nav-toggle { width: 46px; height: 46px; padding: 0; margin-right: 0; border-radius: 999px; background: var(--red); color: #fff; place-items: center; transition: background .2s; }
+.nav-toggle:hover, .nav-toggle[aria-expanded="true"] { background: var(--red-hover); }
+.nav-toggle svg { width: 24px; height: 24px; }
+@media (max-width: 1020px) { .nav-toggle { display: grid; } }
